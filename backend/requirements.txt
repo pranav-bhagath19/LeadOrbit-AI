@@ -1,0 +1,22 @@
+fastapi>=0.115.0,<0.116
+uvicorn[standard]>=0.30.6,<0.31
+pydantic>=2.0,<3
+pydantic-settings>=2.0,<3
+sqlalchemy>=2.0,<3
+alembic>=1.0,<2
+psycopg2-binary>=2.9,<3
+bcrypt>=4.0,<5
+python-jose[cryptography]>=3.3,<4
+passlib[bcrypt]>=1.7,<2
+httpx>=0.27,<0.28
+google-genai>=1.0,<3
+langgraph>=0.2,<2
+pytest>=8.0,<9
+pytest-asyncio>=0.23,<1
+python-multipart>=0.0.9,<0.0.10
+email-validator>=2.0,<3
+
+# PRAW (Reddit) and APScheduler (scheduling) are lazily imported and only
+# required for live ingestion/scheduling.
+praw>=7.8,<8
+apscheduler>=3.10,<4
