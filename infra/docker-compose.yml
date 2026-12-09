@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leadorbit-db
+    environment:
+      POSTGRES_USER: leadorbit
+      POSTGRES_PASSWORD: leadorbit
+      POSTGRES_DB: leadorbit
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadorbit -d leadorbit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: leadorbit-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://leadorbit:leadorbit@postgres:5432/leadorbit
+      SECRET_KEY: dev-secret-change-in-production
+      DEMO_MODE: "true"
+      LOG_LEVEL: INFO
+      REDDIT_CLIENT_ID: ""
+      REDDIT_CLIENT_SECRET: ""
+      GEMINI_API_KEY: ""
+      N8N_WEBHOOK_SECRET: dev-webhook-secret
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: leadorbit-frontend
+    depends_on:
+      backend:
+        condition: service_started
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8000
+      NEXT_PUBLIC_DEMO_MODE: "true"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  # n8n is optional automation orchestration. Uncomment when n8n credentials
+  # and the n8n image are available. Workflows live in automation/n8n/workflows/.
+  # n8n:
+  #   image: n8nio/n8n:latest
+  #   container_name: leadorbit-n8n
+  #   ports:
+  #     - "5678:5678"
+  #   environment:
+  #     N8N_BASIC_AUTH_ACTIVE: "false"
+  #     N8N_HOST: localhost
+  #     N8N_PORT: 5678
+  #     N8N_PROTOCOL: http
+  #   depends_on:
+  #     - backend
+
+volumes:
+  postgres_data:
