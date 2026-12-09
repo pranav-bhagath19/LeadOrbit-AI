@@ -1,0 +1,52 @@
+{
+  "name": "Google Sheets Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "google-sheets-sync",
+        "responseMode": "received",
+        "respondIn": "webhook"
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "google-sheets-sync",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{ $env.LEADORBIT_GOOGLE_SHEETS_ID }}",
+        "range": "Leads!A:H",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "valueMappings": [
+            { "id": "lead_id", "value": "={{ $json.lead_id }}", "type": "string" },
+            { "id": "title", "value": "={{ $json.title }}", "type": "string" },
+            { "id": "subreddit", "value": "={{ $json.subreddit }}", "type": "string" },
+            { "id": "intent_category", "value": "={{ $json.intent_category }}", "type": "string" },
+            { "id": "intent_score", "value": "={{ $json.intent_score }}", "type": "number" },
+            { "id": "urgency", "value": "={{ $json.urgency }}", "type": "string" },
+            { "id": "status", "value": "={{ $json.status }}", "type": "string" },
+            { "id": "synced_at", "value": "={{ $now }}", "type": "date" }
+          ]
+        }
+      },
+      "name": "Append Lead Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.2,
+      "position": [460, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "n8n-google-credentials" }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Append Lead Row", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "id": "google-sheets-sync-workflow"
+}
